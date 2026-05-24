@@ -1,0 +1,38 @@
+{
+  "name": "wordlex",
+  "title": "WordLex Dictionary",
+  "description": "Instantly search 150,000+ words with definitions, synonyms, antonyms, and relations — fully offline.",
+  "categories": ["Productivity", "Data"],
+  "license": "MIT",
+  "author": "vedesh-padal",
+  "contributors": [],
+  "pastContributors": [],
+  "icon": "extension_icon.png",
+  "commands": [
+    {
+      "name": "search-dictionary",
+      "title": "Search Dictionary",
+      "subtitle": "WordLex",
+      "description": "Search for any word and see its full definition, synonyms, antonyms, and relations.",
+      "mode": "view"
+    },
+    {
+      "name": "define-clipboard",
+      "title": "Define Clipboard Word",
+      "subtitle": "WordLex",
+      "description": "Look up the word currently in your clipboard and copy its definition.",
+      "mode": "no-view"
+    }
+  ],
+  "preferences": [],
+  "scripts": {
+    "build": "vici build",
+    "dev": "vici develop"
+  },
+  "dependencies": {
+    "@vicinae/api": "^0.8.2"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.2"
+  }
+}
