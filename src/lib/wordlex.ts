@@ -1,9 +1,9 @@
 /**
  * Shell-out wrapper for the `wordlex` CLI binary.
  *
- * This module spawns the installed `wordlex` binary with JSON output flags
- * and parses the stdout response. This approach reuses the exact same SQLite
- * database and query logic from the desktop app — no data duplication.
+ * Spawns the installed `wordlex` binary with JSON output flags synchronously.
+ * This reuses the exact same SQLite database and query logic from the desktop
+ * app — no data duplication.
  *
  * Requires the WordLex desktop app to be installed (the `wordlex` binary
  * must be on $PATH).
@@ -27,7 +27,6 @@ export function lookupWord(word: string): WordDetail | null {
     const stdout = execSync(`wordlex --cli-json "${sanitized}"`, {
       timeout: EXEC_TIMEOUT_MS,
       encoding: "utf-8",
-      // Suppress stderr from polluting the Vicinae console
       stdio: ["pipe", "pipe", "pipe"],
     });
 
@@ -41,7 +40,6 @@ export function lookupWord(word: string): WordDetail | null {
         "WordLex is not installed. Install it from https://github.com/vedesh-padal/wordlex/releases"
       );
     }
-    // Binary found but returned a non-zero exit code (e.g. DB missing)
     if (isExecError(err) && err.stderr) {
       throw new Error(String(err.stderr).trim());
     }
