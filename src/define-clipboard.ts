@@ -1,9 +1,11 @@
 /**
  * Define Clipboard Word — No-view command for the WordLex Vicinae extension.
  *
- * Reads the system clipboard, extracts the first word, looks it up in the
- * WordLex database, and shows a HUD with the definition. Also copies the
- * full formatted definition back to the clipboard.
+ * Reads the system clipboard (or selected text), extracts the first word,
+ * looks it up in the WordLex database, and shows a HUD with the definition.
+ * Also copies the full formatted definition back to the clipboard.
+ *
+ * Priority: selected text > clipboard text.
  */
 
 import {
@@ -11,6 +13,7 @@ import {
   showHUD,
   showToast,
   Toast,
+  getSelectedText,
 } from "@vicinae/api";
 
 import { lookupWord } from "./lib/wordlex";
@@ -18,16 +21,25 @@ import { formatShortDefinition, formatWordDetailPlainText } from "./lib/formatte
 
 export default async function DefineClipboard() {
   try {
-    // Read the clipboard
-    const clipboardText = await Clipboard.readText();
+    // Try selected text first, fall back to clipboard
+    let rawText: string | undefined;
+    try {
+      rawText = await getSelectedText();
+    } catch {
+      // getSelectedText may throw if no selection or not supported
+    }
 
-    if (!clipboardText || !clipboardText.trim()) {
+    if (!rawText || !rawText.trim()) {
+      rawText = await Clipboard.readText();
+    }
+
+    if (!rawText || !rawText.trim()) {
       await showHUD("📋 Clipboard is empty");
       return;
     }
 
     // Extract the first word, stripping surrounding punctuation
-    const firstWord = clipboardText
+    const firstWord = rawText
       .trim()
       .split(/\s+/)[0]
       .replace(/^[^\w]+|[^\w]+$/g, "");

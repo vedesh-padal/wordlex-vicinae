@@ -8,29 +8,98 @@
  * Data flow:
  * 1. onSearchTextChange → `wordlex --search-json <prefix>`
  * 2. User highlights an item → `wordlex --cli-json <word>` → markdown detail
- * 3. Actions: copy definition, paste word, open in WordLex GUI
+ * 3. Actions: copy definition, paste word, open in WordLex GUI, open on Wiktionary
  *
  * Detail rendering strategy:
  * - A ref-based cache stores loaded WordDetail objects keyed by word.
  * - A version counter state forces re-renders when new entries are added.
  * - Each List.Item reads its own detail from the cache — no single
  *   `selectedDetail` bottleneck that only matches one item at a time.
+ * - Vicinae's native renderer reads List.Item.Detail markdown on first mount
+ *   and does not update it on subsequent re-renders, so the first 5 results
+ *   are pre-loaded before items appear. Remaining items show the short_def
+ *   from search results as a meaningful fallback.
  */
 
 import { useState, useCallback, useRef } from "react";
 import {
   List,
+  Detail,
   ActionPanel,
   Action,
   Icon,
   showToast,
   Toast,
+  Keyboard,
 } from "@vicinae/api";
 
 import { searchWords, lookupWord } from "./lib/wordlex";
 import { formatWordDetailMarkdown, formatWordDetailPlainText } from "./lib/formatter";
 import { POS_LABELS } from "./lib/types";
 import type { SearchResult, WordDetail } from "./lib/types";
+
+// ─── Full-screen Detail view (pushed via Action.Push) ───────
+
+function WordDetailView({ word }: { word: string }) {
+  const detail = lookupWord(word);
+
+  if (!detail) {
+    return (
+      <Detail
+        navigationTitle={word}
+        markdown={`# ${word}\n\n*Word not found in the dictionary.*`}
+      />
+    );
+  }
+
+  return (
+    <Detail
+      navigationTitle={word}
+      markdown={formatWordDetailMarkdown(detail)}
+      actions={
+        <ActionPanel>
+          <Action.CopyToClipboard
+            title="Copy Definition"
+            content={formatWordDetailPlainText(detail)}
+            icon={Icon.Clipboard}
+          />
+          <Action.Paste
+            title="Paste Word"
+            content={word}
+            icon={Icon.Text}
+            shortcut={{ key: "p", modifiers: ["cmd", "shift"] }}
+          />
+          <Action.OpenInBrowser
+            title="Open in Wiktionary"
+            url={`https://en.wiktionary.org/wiki/${encodeURIComponent(word)}`}
+            icon={Icon.Globe}
+            shortcut={{ key: "w", modifiers: ["cmd"] }}
+          />
+          <Action
+            title="Open in WordLex"
+            icon={Icon.AppWindow}
+            shortcut={{ key: "o", modifiers: ["cmd"] }}
+            onAction={() => {
+              try {
+                require("node:child_process").execSync(
+                  `wordlex --search "${word}" &`,
+                  { stdio: "ignore" }
+                );
+              } catch {
+                showToast({
+                  style: Toast.Style.Failure,
+                  title: "Could not open WordLex",
+                });
+              }
+            }}
+          />
+        </ActionPanel>
+      }
+    />
+  );
+}
+
+// ─── Main List view ─────────────────────────────────────────
 
 export default function SearchDictionary() {
   const [results, setResults] = useState<SearchResult[]>([]);
@@ -154,6 +223,11 @@ export default function SearchDictionary() {
                 }
                 actions={
                   <ActionPanel>
+                    <Action.Push
+                      title="View Full Definition"
+                      icon={Icon.Eye}
+                      target={<WordDetailView word={result.word} />}
+                    />
                     <Action.CopyToClipboard
                       title="Copy Definition"
                       content={
@@ -162,15 +236,24 @@ export default function SearchDictionary() {
                           : result.short_def
                       }
                       icon={Icon.Clipboard}
+                      shortcut={Keyboard.Shortcut.Common.Copy}
                     />
                     <Action.Paste
                       title="Paste Word"
                       content={result.word}
                       icon={Icon.Text}
+                      shortcut={{ key: "p", modifiers: ["cmd", "shift"] }}
+                    />
+                    <Action.OpenInBrowser
+                      title="Open in Wiktionary"
+                      url={`https://en.wiktionary.org/wiki/${encodeURIComponent(result.word)}`}
+                      icon={Icon.Globe}
+                      shortcut={{ key: "w", modifiers: ["cmd"] }}
                     />
                     <Action
                       title="Open in WordLex"
                       icon={Icon.AppWindow}
+                      shortcut={{ key: "o", modifiers: ["cmd"] }}
                       onAction={() => {
                         try {
                           require("node:child_process").execSync(
