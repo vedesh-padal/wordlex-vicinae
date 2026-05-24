@@ -37,11 +37,12 @@ export function lookupWord(word: string): WordDetail | null {
   } catch (err: unknown) {
     if (isExecError(err) && err.status === 127) {
       throw new Error(
-        "WordLex is not installed. Install it from https://github.com/vedesh-padal/wordlex/releases"
+        "WordLex is not installed. Install it from https://github.com/vedesh-padal/wordlex/releases",
+        { cause: err }
       );
     }
     if (isExecError(err) && err.stderr) {
-      throw new Error(String(err.stderr).trim());
+      throw new Error(String(err.stderr).trim(), { cause: err });
     }
     throw err;
   }
@@ -69,11 +70,12 @@ export function searchWords(prefix: string): SearchResult[] {
   } catch (err: unknown) {
     if (isExecError(err) && err.status === 127) {
       throw new Error(
-        "WordLex is not installed. Install it from https://github.com/vedesh-padal/wordlex/releases"
+        "WordLex is not installed. Install it from https://github.com/vedesh-padal/wordlex/releases",
+        { cause: err }
       );
     }
     if (isExecError(err) && err.stderr) {
-      throw new Error(String(err.stderr).trim());
+      throw new Error(String(err.stderr).trim(), { cause: err });
     }
     throw err;
   }
@@ -98,11 +100,12 @@ export function randomWord(): WordDetail | null {
   } catch (err: unknown) {
     if (isExecError(err) && err.status === 127) {
       throw new Error(
-        "WordLex is not installed. Install it from https://github.com/vedesh-padal/wordlex/releases"
+        "WordLex is not installed. Install it from https://github.com/vedesh-padal/wordlex/releases",
+        { cause: err }
       );
     }
     if (isExecError(err) && err.stderr) {
-      throw new Error(String(err.stderr).trim());
+      throw new Error(String(err.stderr).trim(), { cause: err });
     }
     throw err;
   }

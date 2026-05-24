@@ -5,11 +5,21 @@
  * definition in a Detail view. Great for vocabulary building.
  */
 
-import { Detail, ActionPanel, Action, Icon, showToast, Toast } from "@vicinae/api";
+import {
+  Detail,
+  ActionPanel,
+  Action,
+  Icon,
+  showToast,
+  Toast,
+} from "@vicinae/api";
 import { spawn } from "node:child_process";
 
 import { randomWord } from "./lib/wordlex";
-import { formatWordDetailMarkdown, formatWordDetailPlainText } from "./lib/formatter";
+import {
+  formatWordDetailMarkdown,
+  formatWordDetailPlainText,
+} from "./lib/formatter";
 
 export default function RandomWord() {
   const detail = randomWord();

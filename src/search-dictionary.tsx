@@ -35,7 +35,10 @@ import {
 
 import { spawn } from "node:child_process";
 import { searchWords, lookupWord } from "./lib/wordlex";
-import { formatWordDetailMarkdown, formatWordDetailPlainText } from "./lib/formatter";
+import {
+  formatWordDetailMarkdown,
+  formatWordDetailPlainText,
+} from "./lib/formatter";
 import { POS_LABELS } from "./lib/types";
 import type { SearchResult, WordDetail } from "./lib/types";
 
@@ -155,7 +158,11 @@ export default function SearchDictionary() {
         // data must be cached before items appear. We cap at 5 to avoid
         // blocking the UI (50 results × ~50ms each = 2.5s freeze).
         const PRELOAD_COUNT = 5;
-        for (let i = 0; i < Math.min(searchResults.length, PRELOAD_COUNT); i++) {
+        for (
+          let i = 0;
+          i < Math.min(searchResults.length, PRELOAD_COUNT);
+          i++
+        ) {
           loadDetail(searchResults[i].word);
         }
 

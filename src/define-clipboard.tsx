@@ -48,7 +48,9 @@ export default function DefineClipboard() {
         }
 
         if (!rawText || !rawText.trim()) {
-          setMarkdown("# 📋 Clipboard is empty\n\nCopy a word to your clipboard first.");
+          setMarkdown(
+            "# 📋 Clipboard is empty\n\nCopy a word to your clipboard first."
+          );
           return;
         }
 
@@ -59,7 +61,9 @@ export default function DefineClipboard() {
           .replace(/^[^\w]+|[^\w]+$/g, "");
 
         if (!firstWord) {
-          setMarkdown("# 📋 No word found\n\nThe clipboard does not contain a recognizable word.");
+          setMarkdown(
+            "# 📋 No word found\n\nThe clipboard does not contain a recognizable word."
+          );
           return;
         }
 
@@ -68,14 +72,18 @@ export default function DefineClipboard() {
         const result = lookupWord(firstWord);
 
         if (!result) {
-          setMarkdown(`# ❌ "${firstWord}" not found\n\nThis word is not in the WordLex dictionary.`);
+          setMarkdown(
+            `# ❌ "${firstWord}" not found\n\nThis word is not in the WordLex dictionary.`
+          );
           return;
         }
 
         setDetail(result);
         setMarkdown(formatWordDetailMarkdown(result));
       } catch (err) {
-        setMarkdown(`# Error\n\n${err instanceof Error ? err.message : "Unknown error"}`);
+        setMarkdown(
+          `# Error\n\n${err instanceof Error ? err.message : "Unknown error"}`
+        );
         await showToast({
           style: Toast.Style.Failure,
           title: "WordLex Error",
