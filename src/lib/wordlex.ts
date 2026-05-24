@@ -79,6 +79,35 @@ export function searchWords(prefix: string): SearchResult[] {
   }
 }
 
+/**
+ * Fetch a random word's full detail from the database.
+ * Returns null if no word is found (unlikely but possible on empty DB).
+ */
+export function randomWord(): WordDetail | null {
+  try {
+    const stdout = execSync(`wordlex --random-json`, {
+      timeout: EXEC_TIMEOUT_MS,
+      encoding: "utf-8",
+      stdio: ["pipe", "pipe", "pipe"],
+    });
+
+    const trimmed = stdout.trim();
+    if (trimmed === "null" || !trimmed) return null;
+
+    return JSON.parse(trimmed) as WordDetail;
+  } catch (err: unknown) {
+    if (isExecError(err) && err.status === 127) {
+      throw new Error(
+        "WordLex is not installed. Install it from https://github.com/vedesh-padal/wordlex/releases"
+      );
+    }
+    if (isExecError(err) && err.stderr) {
+      throw new Error(String(err.stderr).trim());
+    }
+    throw err;
+  }
+}
+
 /** Type guard for Node.js child_process exec errors */
 function isExecError(
   err: unknown
