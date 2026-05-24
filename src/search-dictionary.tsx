@@ -33,10 +33,27 @@ import {
   Keyboard,
 } from "@vicinae/api";
 
+import { spawn } from "node:child_process";
 import { searchWords, lookupWord } from "./lib/wordlex";
 import { formatWordDetailMarkdown, formatWordDetailPlainText } from "./lib/formatter";
 import { POS_LABELS } from "./lib/types";
 import type { SearchResult, WordDetail } from "./lib/types";
+
+/** Launch the WordLex desktop app with a word pre-loaded in the search bar. */
+function openInWordLex(word: string) {
+  try {
+    const child = spawn("wordlex", ["--search", word], {
+      detached: true,
+      stdio: "ignore",
+    });
+    child.unref();
+  } catch {
+    showToast({
+      style: Toast.Style.Failure,
+      title: "Could not open WordLex",
+    });
+  }
+}
 
 // ─── Full-screen Detail view (pushed via Action.Push) ───────
 
@@ -79,19 +96,7 @@ function WordDetailView({ word }: { word: string }) {
             title="Open in WordLex"
             icon={Icon.AppWindow}
             shortcut={{ key: "o", modifiers: ["cmd"] }}
-            onAction={() => {
-              try {
-                require("node:child_process").execSync(
-                  `wordlex --search "${word}" &`,
-                  { stdio: "ignore" }
-                );
-              } catch {
-                showToast({
-                  style: Toast.Style.Failure,
-                  title: "Could not open WordLex",
-                });
-              }
-            }}
+            onAction={() => openInWordLex(word)}
           />
         </ActionPanel>
       }
@@ -254,19 +259,7 @@ export default function SearchDictionary() {
                       title="Open in WordLex"
                       icon={Icon.AppWindow}
                       shortcut={{ key: "o", modifiers: ["cmd"] }}
-                      onAction={() => {
-                        try {
-                          require("node:child_process").execSync(
-                            `wordlex --search "${result.word}" &`,
-                            { stdio: "ignore" }
-                          );
-                        } catch {
-                          showToast({
-                            style: Toast.Style.Failure,
-                            title: "Could not open WordLex",
-                          });
-                        }
-                      }}
+                      onAction={() => openInWordLex(result.word)}
                     />
                   </ActionPanel>
                 }

@@ -20,8 +20,8 @@
       "name": "define-clipboard",
       "title": "Define Clipboard Word",
       "subtitle": "WordLex",
-      "description": "Look up the word currently in your clipboard and copy its definition.",
-      "mode": "no-view"
+      "description": "Look up the word in your clipboard or selection and view its full definition.",
+      "mode": "view"
     }
   ],
   "preferences": [],
